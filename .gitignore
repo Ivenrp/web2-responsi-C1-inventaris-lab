@@ -1,0 +1,16 @@
+# Environment secrets and local configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local build output
+*.exe
+/tmp/
+backend/inventaris-lab
+
+# Frontend dependency/build output
+node_modules/
+dist/

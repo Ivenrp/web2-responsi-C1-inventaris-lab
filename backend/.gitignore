@@ -1,0 +1,4 @@
+.env
+inventaris-lab
+*.exe
+/tmp/
