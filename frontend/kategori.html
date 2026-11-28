@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kategori - Inventaris Laboratorium</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="navbar" id="navbar"></div>
+
+  <div class="container">
+    <div class="toolbar">
+      <h1>Kategori</h1>
+      <button class="btn-primary" id="btnTambah">+ Tambah Kategori</button>
+    </div>
+
+    <div id="alert" class="alert hidden"></div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Nama</th><th>Dibuat</th><th style="width:240px;">Aksi</th></tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="3" class="text-muted">Memuat...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal form -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle">Tambah Kategori</h2>
+      <form id="form">
+        <input type="hidden" id="kategoriId" />
+        <div class="form-group">
+          <label for="nama">Nama Kategori</label>
+          <input type="text" id="nama" required />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn-secondary" id="btnBatal">Batal</button>
+          <button type="submit" class="btn-primary" id="btnSimpan">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="detailOverlay">
+    <div class="modal">
+      <h2>Detail Kategori</h2>
+      <dl class="detail-list">
+        <div><dt>Nama</dt><dd id="detailNama">Memuat...</dd></div>
+        <div><dt>Dibuat</dt><dd id="detailCreated"></dd></div>
+        <div><dt>Diperbarui</dt><dd id="detailUpdated"></dd></div>
+      </dl>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" class="btn-secondary" id="btnTutupDetail">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/navbar.js"></script>
+  <script>
+    requireAuth();
+    renderNavbar("kategori");
+    const isAdmin = getUser()?.role === "admin";
+    let kategoriMap = {};
+    if (!isAdmin) document.getElementById("btnTambah").classList.add("hidden");
+
+    const tableBody = document.getElementById("tableBody");
+    const alertBox = document.getElementById("alert");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const detailOverlay = document.getElementById("detailOverlay");
+    const form = document.getElementById("form");
+
+    function showAlert(message, type = "error") {
+      alertBox.textContent = message;
+      alertBox.className = `alert alert-${type}`;
+      setTimeout(() => alertBox.classList.add("hidden"), 3500);
+    }
+
+    async function loadKategori() {
+      tableBody.innerHTML = `<tr><td colspan="3" class="text-muted">Memuat...</td></tr>`;
+      const { ok, body } = await api.getKategori();
+      if (!ok) {
+        tableBody.innerHTML = `<tr><td colspan="3">Gagal memuat data</td></tr>`;
+        return;
+      }
+      const list = body.data || [];
+      kategoriMap = Object.fromEntries(list.map((k) => [k.id, k]));
+      if (list.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="3" class="text-muted">Belum ada kategori</td></tr>`;
+        return;
+      }
+      tableBody.innerHTML = list
+        .map(
+          (k) => `
+        <tr>
+          <td>${escapeHtml(k.nama)}</td>
+          <td class="text-muted">${new Date(k.created_at).toLocaleDateString("id-ID")}</td>
+          <td>
+            <button class="btn-secondary btn-small" onclick="lihatKategori(${k.id})">Detail</button>
+            ${isAdmin
+                ? `<button class="btn-secondary btn-small" onclick="openEdit(${k.id})">Edit</button>
+                   <button class="btn-danger btn-small" onclick="hapusKategori(${k.id})">Hapus</button>`
+                : ""
+            }
+          </td>
+        </tr>`
+        )
+        .join("");
+    }
+
+    document.getElementById("btnTambah").addEventListener("click", () => {
+      if (!isAdmin) return showAlert("Hanya admin yang bisa menambah kategori");
+      document.getElementById("modalTitle").textContent = "Tambah Kategori";
+      document.getElementById("kategoriId").value = "";
+      document.getElementById("nama").value = "";
+      modalOverlay.classList.remove("hidden");
+    });
+
+    document.getElementById("btnBatal").addEventListener("click", () => {
+      modalOverlay.classList.add("hidden");
+    });
+
+    document.getElementById("btnTutupDetail").addEventListener("click", () => {
+      detailOverlay.classList.add("hidden");
+    });
+
+    async function lihatKategori(id) {
+      detailOverlay.classList.remove("hidden");
+      document.getElementById("detailNama").textContent = "Memuat...";
+      const { ok, body } = await api.getKategoriByID(id);
+      if (!ok) {
+        detailOverlay.classList.add("hidden");
+        return showAlert(body.message || "Gagal memuat detail kategori");
+      }
+      const kategori = body.data;
+      document.getElementById("detailNama").textContent = kategori.nama;
+      document.getElementById("detailCreated").textContent = new Date(kategori.created_at).toLocaleString("id-ID");
+      document.getElementById("detailUpdated").textContent = new Date(kategori.updated_at).toLocaleString("id-ID");
+    }
+
+    function openEdit(id) {
+      const nama = kategoriMap[id].nama;
+      document.getElementById("modalTitle").textContent = "Edit Kategori";
+      document.getElementById("kategoriId").value = id;
+      document.getElementById("nama").value = nama;
+      modalOverlay.classList.remove("hidden");
+    }
+
+    async function hapusKategori(id) {
+      if (!confirm("Yakin hapus kategori ini?")) return;
+      const { ok, body } = await api.deleteKategori(id);
+      if (!ok) return showAlert(body.message || "Gagal menghapus kategori");
+      showAlert("Kategori berhasil dihapus", "success");
+      loadKategori();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("kategoriId").value;
+      const nama = document.getElementById("nama").value;
+      const payload = { nama };
+
+      const { ok, body } = id
+        ? await api.updateKategori(id, payload)
+        : await api.createKategori(payload);
+
+      if (!ok) {
+        const errs = body.errors ? Object.values(body.errors).join(", ") : body.message;
+        return showAlert(errs || "Gagal menyimpan kategori");
+      }
+
+      modalOverlay.classList.add("hidden");
+      showAlert("Kategori berhasil disimpan", "success");
+      loadKategori();
+    });
+
+    loadKategori();
+  </script>
+</body>
+</html>

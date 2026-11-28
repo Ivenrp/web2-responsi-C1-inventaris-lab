@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>Inventaris Laboratorium</title>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+  // Halaman beranda: lempar ke dashboard kalau sudah login, kalau belum ke login.
+  window.location.href = getToken() ? "dashboard.html" : "login.html";
+</script>
+</head>
+<body></body>
+</html>

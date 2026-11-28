@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daftar - Inventaris Laboratorium</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="card card-auth">
+      <h2>Buat Akun</h2>
+      <div id="alert" class="alert alert-error hidden"></div>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="nama">Nama</label>
+          <input type="text" id="nama" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" minlength="6" required />
+          <small class="text-muted">Minimal 6 karakter</small>
+        </div>
+        <button type="submit" class="btn-primary btn-block" id="submitBtn">Daftar</button>
+      </form>
+      <p class="text-muted" style="margin-top:14px;">
+        Sudah punya akun? <a href="login.html">Masuk di sini</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById("alert");
+      const submitBtn = document.getElementById("submitBtn");
+      alertBox.classList.add("hidden");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memproses...";
+
+      const nama = document.getElementById("nama").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const { ok, body } = await api.register({ nama, email, password });
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Daftar";
+
+      if (!ok) {
+        // Pesan validasi dari server (422) ditampilkan apa adanya.
+        const errs = body.errors ? Object.values(body.errors).join(", ") : "";
+        alertBox.textContent = errs || body.message || "Registrasi gagal";
+        alertBox.classList.remove("hidden");
+        return;
+      }
+
+      setToken(body.data.token);
+      setUser(body.data.user);
+      window.location.href = "dashboard.html";
+    });
+
+    if (getToken()) window.location.href = "dashboard.html";
+  </script>
+</body>
+</html>
