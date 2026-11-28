@@ -11,8 +11,6 @@ Dibuat untuk Responsi Praktikum Pemrograman Web 2 — Teknik Komputer, UNSOED.
 | Alfian Iskandar Zulkarnain | H1H024034 | CRUD Barang (relasi ke Kategori dengan Preload) | `/api/barang/*`, halaman `dashboard.html` |
 | Windi Sulaiman Ismansa | H1H024005 | CRUD Peminjaman (relasi ke Barang & User, pagination + filter status) | `/api/peminjaman/*`, halaman `peminjaman.html` |
 
-> Isi NIM Alfian & Windi yang benar sebelum pengumpulan. Pembagian ini memberi tiap anggota satu CRUD; autentikasi, deployment, dan integrasi akhir dikerjakan bersama.
-> Setiap anggota wajib mengerjakan kode dan membuat commit melalui akun GitHub masing-masing.
 
 ## Teknologi
 
