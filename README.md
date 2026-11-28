@@ -136,7 +136,7 @@ Header untuk endpoint yang butuh login: `Authorization: Bearer <token>`
 
 ## Checklist Sebelum Deployment
 
-- [ ] `GET /api/status` di URL produksi membalas 200
+- [x] `GET /api/status` di URL produksi membalas 200
 - [ ] Frontend produksi memanggil URL API produksi (edit `js/config.js`), bukan localhost
 - [ ] CORS backend (`FRONTEND_URL` di `.env`) diarahkan ke URL frontend produksi
 - [ ] Frontend & backend pakai HTTPS
