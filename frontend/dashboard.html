@@ -18,8 +18,15 @@
     <div class="toolbar">
       <input type="text" id="search" placeholder="Cari nama / kode barang..." />
       <select id="filterKategori"><option value="">Semua Kategori</option></select>
+      <select id="filterKondisi">
+        <option value="">Semua Kondisi</option>
+        <option value="baik">Baik</option>
+        <option value="rusak ringan">Rusak Ringan</option>
+        <option value="rusak berat">Rusak Berat</option>
+      </select>
     </div>
 
+    <p class="text-muted" id="totalInfo"></p>
     <div id="alert" class="alert hidden"></div>
 
     <div class="card">
@@ -39,7 +46,7 @@
     <div class="pagination" id="pagination"></div>
   </div>
 
-  <!-- Modal form -->
+  <!-- Modal form tambah/edit barang -->
   <div class="modal-overlay hidden" id="modalOverlay">
     <div class="modal">
       <h2 id="modalTitle">Tambah Barang</h2>
@@ -77,6 +84,7 @@
     </div>
   </div>
 
+  <!-- Modal detail barang -->
   <div class="modal-overlay hidden" id="detailOverlay">
     <div class="modal">
       <h2>Detail Barang</h2>
@@ -87,6 +95,7 @@
         <div><dt>Stok</dt><dd id="detailStok"></dd></div>
         <div><dt>Kondisi</dt><dd id="detailKondisi"></dd></div>
         <div><dt>Dibuat</dt><dd id="detailCreated"></dd></div>
+        <div><dt>Diperbarui</dt><dd id="detailUpdated"></dd></div>
       </dl>
       <div style="display:flex; justify-content:flex-end;">
         <button type="button" class="btn-secondary" id="btnTutupDetail">Tutup</button>
@@ -114,6 +123,8 @@
     const form = document.getElementById("form");
     const searchInput = document.getElementById("search");
     const filterKategori = document.getElementById("filterKategori");
+    const filterKondisi = document.getElementById("filterKondisi");
+    const totalInfo = document.getElementById("totalInfo");
 
     function showAlert(message, type = "error") {
       alertBox.textContent = message;
@@ -121,8 +132,22 @@
       setTimeout(() => alertBox.classList.add("hidden"), 3500);
     }
 
-    function kondisiLabel(k) {
-      return k.charAt(0).toUpperCase() + k.slice(1);
+    // Menampilkan kondisi barang sebagai badge berwarna
+    function kondisiBadge(k) {
+      const cls = {
+        "baik": "badge-disetujui",
+        "rusak ringan": "badge-diajukan",
+        "rusak berat": "badge-ditolak",
+      }[k] || "";
+      const label = k.charAt(0).toUpperCase() + k.slice(1);
+      return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    // Menampilkan stok dengan warna peringatan jika rendah
+    function stokLabel(stok) {
+      if (stok <= 0) return `<span style="color:var(--danger);font-weight:600;">${stok}</span>`;
+      if (stok <= 3) return `<span style="color:#b45309;font-weight:600;">${stok}</span>`;
+      return `${stok}`;
     }
 
     async function loadKategoriOptions() {
@@ -142,10 +167,12 @@
       const params = new URLSearchParams({ page, per_page: 10 });
       if (searchInput.value) params.set("search", searchInput.value);
       if (filterKategori.value) params.set("kategori_id", filterKategori.value);
+      if (filterKondisi.value) params.set("kondisi", filterKondisi.value);
 
       const { ok, body } = await api.getBarang(`?${params.toString()}`);
       if (!ok) {
         tableBody.innerHTML = `<tr><td colspan="6">Gagal memuat data</td></tr>`;
+        totalInfo.textContent = "";
         return;
       }
 
@@ -161,8 +188,8 @@
             <td>${escapeHtml(b.kode_barang)}</td>
             <td>${escapeHtml(b.nama)}</td>
             <td>${b.kategori ? escapeHtml(b.kategori.nama) : "-"}</td>
-            <td>${b.stok}</td>
-            <td>${kondisiLabel(b.kondisi)}</td>
+            <td>${stokLabel(b.stok)}</td>
+            <td>${kondisiBadge(b.kondisi)}</td>
             <td>
               <button class="btn-secondary btn-small" onclick="lihatBarang(${b.id})">Detail</button>
               ${isAdmin
@@ -174,6 +201,13 @@
           </tr>`
           )
           .join("");
+      }
+
+      // Tampilkan info total barang
+      if (body.meta) {
+        totalInfo.textContent = `Menampilkan ${list.length} dari ${body.meta.total_data} barang (halaman ${body.meta.page} dari ${body.meta.total_page || 1})`;
+      } else {
+        totalInfo.textContent = "";
       }
 
       renderPagination(body.meta);
@@ -222,6 +256,7 @@
       document.getElementById("detailStok").textContent = barang.stok;
       document.getElementById("detailKondisi").textContent = barang.kondisi;
       document.getElementById("detailCreated").textContent = new Date(barang.created_at).toLocaleString("id-ID");
+      document.getElementById("detailUpdated").textContent = new Date(barang.updated_at).toLocaleString("id-ID");
     }
 
     function openEdit(id) {
@@ -273,6 +308,7 @@
       searchTimeout = setTimeout(() => loadBarang(1), 400);
     });
     filterKategori.addEventListener("change", () => loadBarang(1));
+    filterKondisi.addEventListener("change", () => loadBarang(1));
 
     (async () => {
       await loadKategoriOptions();
