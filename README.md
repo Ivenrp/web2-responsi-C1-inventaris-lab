@@ -1,110 +1,156 @@
 # Inventaris Laboratorium
+> Aplikasi web untuk mengelola data barang, kategori, dan peminjaman di laboratorium.
 
-Aplikasi web manajemen inventaris laboratorium (backend Go Fiber v3 + frontend HTML/CSS/JS vanilla).
-Dibuat untuk Responsi Praktikum Pemrograman Web 2 — Teknik Komputer, UNSOED.
+---
 
-## Anggota & Job Desk
+## 📌 Informasi Kelompok
+- **Nomor Kelompok:** Kelompok C1
+- **Shift Praktikum:** [isi shift]
 
-| Nama | NIM | Job Desk | Endpoint / Halaman yang dikerjakan |
-|---|---|---|---|
-| Iven Rival Pangestu | H1H024013 | CRUD Kategori + autentikasi & middleware (register, login, profil, logout, JWT, role) | `/api/kategori/*`, `/api/auth/*`, halaman `kategori.html`, `login.html`, `register.html` |
-| Alfian Iskandar Zulkarnain | H1H024034 | CRUD Barang (relasi ke Kategori dengan Preload) | `/api/barang/*`, halaman `dashboard.html` |
-| Windi Sulaiman Ismansa | H1H024005 | CRUD Peminjaman (relasi ke Barang & User, pagination + filter status) | `/api/peminjaman/*`, halaman `peminjaman.html` |
+---
 
+## 👥 Anggota Kelompok
 
-## Teknologi
+| No | Nama Lengkap | NIM | Shift Awal | Shift Akhir | Jobdesk / Kontribusi | Link Video Penjelasan |
+|---|---|---|---|---|---|---|
+| 1 | Iven Rival Pangestu | H1H024013 | A | C | CRUD Kategori + autentikasi & middleware (register, login, profil, logout, JWT, role). Endpoint `/api/kategori/*`, `/api/auth/*`; halaman `kategori.html`, `login.html`, `register.html` | [YouTube](https://...) |
+| 2 | Alfian Iskandar Zulkarnain | H1H024034 | A | C | CRUD Barang (relasi ke Kategori dengan Preload). Endpoint `/api/barang/*`; halaman `dashboard.html` | [YouTube](https://...) |
+| 3 | Windi Sulaiman Ismansa | H1H024005 | A | C | CRUD Peminjaman (relasi ke Barang & User, pagination + filter status). Endpoint `/api/peminjaman/*`; halaman `peminjaman.html` | [YouTube](https://...) |
 
-| Bagian | Teknologi |
-|---|---|
-| Backend | Go + Fiber v3 |
-| ORM | GORM |
-| Database | MySQL / MariaDB |
-| Validasi & Auth | go-playground/validator, golang-jwt/jwt v5, bcrypt |
-| Frontend | HTML, CSS, JavaScript (vanilla) |
+---
 
-## Tema & Resource
+## 📖 Deskripsi Aplikasi
+**Inventaris Laboratorium** membantu pengelola lab mencatat barang, mengelompokkannya per kategori, dan memantau peminjaman barang oleh mahasiswa. Admin mengelola kategori dan barang serta menyetujui, menolak, atau menandai pengembalian peminjaman. Mahasiswa dapat melihat barang, mengajukan peminjaman, dan melihat peminjaman miliknya sendiri.
 
-**Inventaris Laboratorium** — mengelola data barang lab, kategori barang, dan peminjaman barang oleh mahasiswa.
+Dibuat untuk Responsi Praktikum Pemrograman Web 2, Teknik Komputer, UNSOED.
 
-3 resource CRUD utama:
-1. **Kategori** — kategori barang (mis. Elektronik, Alat Ukur)
-2. **Barang** — punya relasi `belongs to` ke Kategori (ditampilkan dengan `Preload`)
-3. **Peminjaman** — punya relasi ke Barang & User (ditampilkan dengan `Preload`), punya pagination + filter status
+---
 
-2 role:
-- **admin** — kelola kategori, kelola barang, approve/reject/kembalikan peminjaman
-- **mahasiswa** — lihat barang, ajukan & lihat peminjaman miliknya sendiri
+## 🌐 Deployment
 
-## Cara Menjalankan (Lokal)
+- **Frontend:** https://cc1.athafa.cloud/
+- **Backend API:** https://cc1.athafa.cloud/api (cek: `GET /api/status`)
+- **Video presentasi (YouTube, Public/Unlisted):** [belum diunggah](https://...)
+
+### Akun Uji (Demo)
+
+| Role | Email | Password |
+|---|---|---|
+| admin | admin@unsoed.ac.id | diberikan lewat form pengumpulan / laporan |
+| mahasiswa | amba.imut@mhs.unsoed.ac.id | `amba.imut@mhs.unsoed.ac.id` |
+
+---
+
+## ⚙️ Penjelasan Teknis
+
+### 1. Teknologi (Tech Stack)
+- **Backend:** Go + Fiber v3
+- **Frontend:** HTML, CSS, JavaScript (vanilla)
+- **Database:** MySQL / MariaDB
+- **ORM:** GORM
+- **Library / Package:** go-playground/validator, golang-jwt/jwt v5, bcrypt (`golang.org/x/crypto`), godotenv
+
+### 2. Fitur Utama & Modul
+- **Autentikasi & Otorisasi:** registrasi, login, profil, logout; JWT dengan masa kedaluwarsa; 2 role (`admin`, `mahasiswa`) dengan middleware `AuthRequired` dan `HanyaPeran`. Registrasi publik selalu menghasilkan role `mahasiswa`.
+- **Kategori:** CRUD kategori barang (mis. Elektronik, Alat Ukur). Kategori yang masih dipakai barang tidak dapat dihapus.
+- **Barang:** CRUD barang dengan relasi ke Kategori (`Preload`), pagination, pencarian, dan filter kategori.
+- **Peminjaman:** pengajuan, persetujuan/penolakan/pengembalian oleh admin, relasi ke Barang & User (`Preload`), pagination, dan filter status.
+
+Hak akses:
+- **admin:** kelola kategori, kelola barang, approve/reject/kembalikan peminjaman
+- **mahasiswa:** lihat barang, ajukan dan lihat peminjaman miliknya sendiri
+
+### 3. Skema Data Singkat
+- `kategori` (1 : N) `barang`
+- `barang` (1 : N) `peminjaman`
+- `users` (1 : N) `peminjaman`
+
+### 4. Struktur Proyek
+
+```
+backend/
+  cmd/api/main.go        -> entry point server
+  cmd/seed/main.go       -> seeder akun admin pertama & data demo
+  internal/
+    config/              -> load .env, koneksi DB, migrasi
+    model/               -> struct GORM (User, Kategori, Barang, Peminjaman)
+    dto/                 -> request body + validasi
+    handler/             -> logic tiap endpoint
+    middleware/          -> auth JWT & role check
+    router/              -> daftar semua route
+    utils/               -> response helper, JWT helper, validator helper
+frontend/
+  index.html, login.html, register.html,
+  dashboard.html (barang), kategori.html, peminjaman.html
+  css/style.css
+  js/ (config, api helper, navbar)
+```
+
+---
+
+## 🚀 Panduan Instalasi Lokal
 
 ### Backend
 
 ```bash
-cd backend
-cp .env.example .env
-# edit .env: isi DB_PASSWORD, JWT_SECRET (string acak & panjang), dll.
+# Clone repository
+git clone <URL_REPOSITORY>
+cd web2-responsi-C1-inventaris-lab/backend
 
+# Konfigurasi environment
+cp .env.example .env
+# edit .env: isi DB_PASSWORD dan JWT_SECRET (string acak & panjang), dll.
+
+# Install dependensi & jalankan server
 go mod tidy
 go run ./cmd/api
 ```
 
-Server berjalan di `http://localhost:3000` (atau sesuai `APP_PORT`/`PORT` di `.env`).
+Server berjalan di `http://localhost:3000` (atau sesuai `PORT`/`APP_PORT` di `.env`).
 Cek: `GET http://localhost:3000/api/status` harus membalas `200`.
 
 ### Buat akun admin pertama
 
-Registrasi publik (`/api/auth/register`) selalu membuat akun role `mahasiswa` (sesuai ketentuan soal: registrasi publik tidak boleh bisa memilih role admin). Untuk membuat admin pertama, jalankan seeder:
+Registrasi publik (`/api/auth/register`) selalu membuat akun role `mahasiswa`. Untuk membuat admin pertama, jalankan seeder dan ikuti prompt nama, email, dan password:
 
 ```bash
-cd backend
 go run ./cmd/seed
 ```
 
-Ikuti prompt untuk isi nama, email, password admin.
-
-Untuk data contoh (akun admin & mahasiswa, kategori, barang, peminjaman), jalankan:
+Untuk data contoh (akun admin & mahasiswa, kategori, barang, peminjaman):
 
 ```bash
-go run ./cmd/seed --demo   # password default: password123, ganti lewat env SEED_PASSWORD
+SEED_PASSWORD='password-kuat-anda' go run ./cmd/seed --demo
 ```
 
-Aman dijalankan berulang kali. Jangan dipakai di database produksi.
+Jika `SEED_PASSWORD` tidak diisi, password default adalah `password123`. Aman dijalankan berulang kali, tetapi jangan dipakai di database produksi dengan password default.
 
 ### Frontend
 
-Buka folder `frontend/` dengan live server apa saja (VS Code Live Server, `npx serve`, dll), misalnya:
-
 ```bash
-cd frontend
+cd ../frontend
 npx serve . -l 5500   # port 5500 supaya cocok dengan CORS (FRONTEND_URL)
 ```
 
-Edit `frontend/js/config.js` untuk mengarahkan `API_BASE_URL` ke backend (default: `http://localhost:3000/api`).
+Edit `frontend/js/config.js` untuk mengarahkan `API_BASE_URL` ke backend (contoh lokal: `http://localhost:3000/api`).
 
-## Akun Uji (Demo)
+---
 
-Akun berikut dibuat oleh seeder demo. Password default-nya `password123`, atau nilai `SEED_PASSWORD` jika environment variable itu diatur.
-
-| Role | Email | Password |
-|---|---|---|
-| admin | admin@unsoed.ac.id | `Inventaris-C1-DB` |
-| mahasiswa | amba.imut@mhs.unsoed.ac.id | `amba.imut@mhs.unsoed.ac.id` |
-
-## Deployment & Video Presentasi
-
-- Deploy : https://cc1.athafa.cloud/
-- Video presentasi YouTube (Public/Unlisted): belum diunggah
-
-## Dokumentasi API
+## 📚 Dokumentasi API
 
 Format respons konsisten:
+
 ```json
 { "success": true, "message": "...", "data": {...}, "meta": {...} }
 ```
+
 atau saat error:
+
 ```json
 { "success": false, "message": "...", "errors": {...} }
 ```
+
+Header untuk endpoint yang butuh login: `Authorization: Bearer <token>`
 
 | Method | Endpoint | Keterangan | Auth | Role |
 |---|---|---|---|---|
@@ -127,46 +173,13 @@ atau saat error:
 | GET | `/api/peminjaman/:id` | Detail peminjaman | ✔ | semua (dengan cek kepemilikan) |
 | POST | `/api/peminjaman` | Ajukan peminjaman | ✔ | semua |
 | PUT | `/api/peminjaman/:id/status` | Approve/reject/kembalikan | ✔ | admin |
-| DELETE | `/api/peminjaman/:id` | Batalkan/hapus peminjaman | ✔ | admin, atau pemilik (kalau masih status `diajukan`) |
+| DELETE | `/api/peminjaman/:id` | Batalkan/hapus peminjaman | ✔ | admin, atau pemilik (jika status masih `diajukan`) |
 
-Header untuk endpoint yang butuh login: `Authorization: Bearer <token>`
+---
 
-## Checklist Sebelum Deployment
+## 🔒 Catatan Keamanan
 
-- [x] `GET /api/status` di URL produksi membalas 200
-- [ ] Frontend produksi memanggil URL API produksi (edit `js/config.js`), bukan localhost
-- [ ] CORS backend (`FRONTEND_URL` di `.env`) diarahkan ke URL frontend produksi
-- [ ] Frontend & backend pakai HTTPS
-- [ ] Database produksi tersambung, migrasi (auto-migrate) sudah jalan
-- [ ] `JWT_SECRET` di hosting adalah string acak & panjang (bukan nilai default di `.env.example`)
-- [ ] Hosting baca port dari `PORT` (banyak hosting pakai ini, bukan `APP_PORT`) — kode sudah handle keduanya
-- [ ] Versi Go di hosting sesuai `go.mod` (Fiber v3 terbaru bisa minta Go lebih baru dari 1.23)
-- [ ] Sudah tes registrasi, login, 3 CRUD, dan penolakan role (403) dari URL produksi — termasuk di jendela incognito
-
-## Struktur Proyek
-
-```
-backend/
-  cmd/api/main.go        -> entry point server
-  cmd/seed/main.go        -> seeder akun admin pertama
-  internal/
-    config/               -> load .env, koneksi DB, migrasi
-    model/                 -> struct GORM (User, Kategori, Barang, Peminjaman)
-    dto/                    -> request body + validasi
-    handler/                -> logic tiap endpoint
-    middleware/             -> auth JWT & role check
-    router/                 -> daftar semua route
-    utils/                  -> response helper, JWT helper, validator helper
-frontend/
-  index.html, login.html, register.html,
-  dashboard.html (barang), kategori.html, peminjaman.html
-  css/style.css
-  js/ (config, api helper, navbar)
-```
-
-## Catatan Keamanan
-
-- Password di-hash dengan bcrypt, tidak pernah dikembalikan di response (`json:"-"` di model User).
+- Password di-hash dengan bcrypt dan tidak pernah dikembalikan di respons (`json:"-"` di model User).
 - JWT punya masa kedaluwarsa (`JWT_EXP_HOURS` di `.env`, default 24 jam).
-- Role admin **tidak bisa** dibuat lewat endpoint publik — hanya lewat `cmd/seed` atau diubah manual di database.
+- Role admin tidak bisa dibuat lewat endpoint publik, hanya lewat `cmd/seed` atau diubah manual di database.
 - `.env` tidak ikut di-commit (lihat `.gitignore`).
