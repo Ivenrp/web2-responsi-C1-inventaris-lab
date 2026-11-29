@@ -87,8 +87,8 @@ Akun berikut dibuat oleh seeder demo. Password default-nya `password123`, atau n
 
 | Role | Email | Password |
 |---|---|---|
-| admin | admin@unsoed.ac.id | `password123` |
-| mahasiswa | mahasiswa@unsoed.ac.id | `password123` |
+| admin | admin@unsoed.ac.id | `Inventaris-C1-DB` |
+| mahasiswa | amba.imut@mhs.unsoed.ac.id | `amba.imut@mhs.unsoed.ac.id` |
 
 ## Deployment & Video Presentasi
 
