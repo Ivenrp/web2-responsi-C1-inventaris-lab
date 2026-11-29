@@ -92,10 +92,7 @@ Akun berikut dibuat oleh seeder demo. Password default-nya `password123`, atau n
 
 ## Deployment & Video Presentasi
 
-Isi URL aktif sebelum pengumpulan:
-
-- Frontend produksi: belum di-deploy
-- Backend API produksi: belum di-deploy
+- Deploy : https://cc1.athafa.cloud/
 - Video presentasi YouTube (Public/Unlisted): belum diunggah
 
 ## Dokumentasi API
